@@ -49,12 +49,6 @@ export class GameScene extends Phaser.Scene {
     this.backgroundStars.setAlpha(0.6);
     this.backgroundStars.setScale(0.5); 
 
-    // --- Obstacles (Tactical Cover) ---
-    this.obstacles = this.physics.add.staticGroup();
-    for (let i = 0; i < 5; i++) {
-        this.spawnObstacle();
-    }
-
     // --- Player ---
     const selectedChar = useGameStore.getState().selectedCharacter;
     this.player = this.physics.add.sprite(this.scale.width / 2, this.scale.height / 2, selectedChar);
@@ -63,6 +57,12 @@ export class GameScene extends Phaser.Scene {
     this.player.setCollideWorldBounds(true);
     this.player.setDrag(1000);
     this.player.setMaxVelocity(400);
+
+    // --- Obstacles (Tactical Cover) ---
+    this.obstacles = this.physics.add.staticGroup();
+    for (let i = 0; i < 5; i++) {
+        this.spawnObstacle();
+    }
 
     // --- FX: Player Trail ---
     const particles = this.add.particles(0, 0, 'particle', {
