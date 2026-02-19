@@ -8,6 +8,7 @@ class Bullet extends Phaser.Physics.Arcade.Image {
     }
 
     fire(x: number, y: number, angle: number) {
+        if (!this.body) return;
         this.body.reset(x, y);
         this.setActive(true);
         this.setVisible(true);
@@ -87,12 +88,6 @@ export class GameScene extends Phaser.Scene {
     this.backgroundStars.setScale(0.5); 
     this.backgroundStars.setBlendMode(Phaser.BlendModes.ADD); // Stars should glow
 
-    // --- Obstacles (Tactical Cover) ---
-    this.obstacles = this.physics.add.staticGroup();
-    for (let i = 0; i < 5; i++) {
-        this.spawnObstacle();
-    }
-
     // --- Player ---
     const selectedChar = useGameStore.getState().selectedCharacter;
     // Use HD sprite if Solaris, otherwise fallback (or map others to HD later)
@@ -112,6 +107,12 @@ export class GameScene extends Phaser.Scene {
     // FX: Player Light (The "Torch")
     const playerLight = this.lights.addLight(0, 0, 300).setColor(0x00ffff).setIntensity(2);
     // Track player with light in update()
+
+    // --- Obstacles (Tactical Cover) ---
+    this.obstacles = this.physics.add.staticGroup();
+    for (let i = 0; i < 5; i++) {
+        this.spawnObstacle();
+    }
 
     // --- FX: Player Trail ---
     const particles = this.add.particles(0, 0, 'particle', {
@@ -370,6 +371,12 @@ export class GameScene extends Phaser.Scene {
     
     this.backgroundStars.tilePositionX = this.cameras.main.scrollX * 0.5;
     this.backgroundStars.tilePositionY = this.cameras.main.scrollY * 0.5;
+
+    // Track Player Light
+    if (this.lights.lights.length > 0) {
+        const pLight = this.lights.lights[0]; 
+        pLight.setPosition(this.player.x, this.player.y);
+    }
   }
 
   spawnObstacle() {
@@ -465,16 +472,6 @@ export class GameScene extends Phaser.Scene {
       bullet.fire(this.player.x, this.player.y, angle);
     }
   }
-
-  // Also update Track Player Light
-  update(time: number, delta: number) {
-      if (this.lights.lights.length > 0) {
-          const pLight = this.lights.lights[0]; // Assuming first light is player's
-          pLight.setPosition(this.player.x, this.player.y);
-      }
-      
-      super.update(time, delta);
-
 
   dash() {
     const time = this.time.now;
