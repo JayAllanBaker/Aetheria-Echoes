@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useGameStore } from '@/store/gameStore';
 import { PhaserGame } from '@/components/game/PhaserGame';
 import { Button } from '@/components/ui/button';
@@ -11,8 +11,13 @@ import { toast } from '@/hooks/use-toast';
 export default function Home() {
   const { 
     currentScreen, setScreen, characters, selectedCharacter, selectCharacter, currency, 
-    level, xp, xpToNextLevel, resetRun, addCurrency 
+    level, xp, xpToNextLevel, resetRun, addCurrency, loadPlayer, isLoaded,
+    saveRun, purchaseUpgrade, bastionUpgrades, totalRuns, bestTime, totalKills
   } = useGameStore();
+
+  useEffect(() => {
+    loadPlayer();
+  }, []);
 
   const handleStartRun = () => {
     resetRun();
@@ -22,18 +27,18 @@ export default function Home() {
     setScreen('game'); 
   };
 
-  const handleBastionUpgrade = () => {
-    if (currency.aether >= 500) {
-      addCurrency('aether', -500);
+  const handleBastionUpgrade = async (upgradeId = 'chrono_core', cost = 500) => {
+    const success = await purchaseUpgrade(upgradeId, cost);
+    if (success) {
       toast({
         title: "Upgrade Successful",
-        description: "Chrono Core upgraded to Level 4. Stats increased.",
+        description: `${upgradeId.replace('_', ' ')} upgraded. Stats increased.`,
         className: "bg-primary border-primary text-primary-foreground",
       });
     } else {
       toast({
         title: "Insufficient Aether",
-        description: "You need 500 Aether for this upgrade.",
+        description: `You need ${cost} Aether for this upgrade.`,
         variant: "destructive",
       });
     }
@@ -415,7 +420,7 @@ export default function Home() {
                            </div>
                            <Button 
                             className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 font-bold"
-                            onClick={handleBastionUpgrade}
+                            onClick={() => handleBastionUpgrade('chrono_core', 500)}
                            >
                               UPGRADE (500 <Zap size={14} className="ml-1 inline" />)
                            </Button>

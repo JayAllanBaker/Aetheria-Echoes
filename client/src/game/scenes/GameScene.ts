@@ -57,6 +57,7 @@ export class GameScene extends Phaser.Scene {
 
   // FX
   private playerEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private killCount = 0;
 
   constructor() {
     super('GameScene');
@@ -575,6 +576,7 @@ export class GameScene extends Phaser.Scene {
         this.time.delayedCall(300, () => explosion.destroy());
 
         enemy.destroy();
+        this.killCount++;
         useGameStore.getState().addXp(20);
         useGameStore.getState().addCurrency('aether', 5);
         
@@ -625,7 +627,18 @@ export class GameScene extends Phaser.Scene {
       
       if (player.health <= 0) {
         this.scene.pause();
-        useGameStore.getState().setScreen('results');
+        const state = useGameStore.getState();
+        const timeSurvived = Math.floor((this.time.now) / 1000);
+        const enemiesKilled = this.killCount || 0;
+        state.saveRun({
+          characterUsed: state.selectedCharacter,
+          timeSurvived,
+          enemiesKilled,
+          levelReached: state.level,
+          aetherEarned: enemiesKilled * 5 + timeSurvived,
+          shardsEarned: Math.floor(enemiesKilled / 10),
+        });
+        state.setScreen('results');
       }
   }
 }
