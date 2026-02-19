@@ -1,0 +1,488 @@
+I tried to open a new canvas with the full tech plan and asset list, but the canvas tool threw an unrecoverable error, so I’m putting everything here in the chat so you can copy it into Replit docs or a Google Doc.
+
+## 1. Tech plan to build the POC in Replit plus the ecosystem
+
+### 1.1 POC build strategy
+
+You can build the first POC as a web playable vertical slice in Replit, then wrap it as an iOS app using Capacitor for real device testing and TestFlight, without rewriting the game loop. ([Capacitor][1])
+
+This approach optimizes for speed of iteration.
+
+### 1.2 Recommended Replit stack
+
+Client
+
+1. Next.js with TypeScript for menus and meta screens
+2. Phaser 3 for the action gameplay scene
+3. Zustand for client state
+4. WebAudio for sound
+
+Server inside Replit
+
+1. Node API via Next.js route handlers or a small Express server
+2. Postgres for persistence
+3. Prisma ORM for schema and migrations
+
+Storage
+
+1. Object storage for large files later, like replays and marketing renders
+2. For POC, keep assets inside the repo and only store small JSON replays
+
+### 1.3 Architecture
+
+Game client
+
+1. Boots
+2. Pulls remote config
+3. Runs gameplay scene
+4. Posts telemetry
+5. Saves progression locally and optionally to cloud
+
+Backend
+
+1. Player profile and progression
+2. Run results logging
+3. Remote config versioning
+4. Minimal admin endpoints for tuning
+
+Admin panel
+
+1. Password protected page
+2. Edit remote config values
+3. View run outcomes, deaths, boss clears, session length
+
+### 1.4 Data model
+
+Player
+
+1. id
+2. createdAt
+3. lastSeenAt
+4. progression fields: softCurrency, bastionLevel, unlocks
+
+Run
+
+1. id
+2. playerId
+3. startedAt, endedAt
+4. biomeId
+5. result: win or loss
+6. deathCause
+7. bossCleared boolean
+8. upgradesPicked array
+9. echoesEquipped array
+
+RemoteConfig
+
+1. version
+2. json blob
+3. updatedAt
+
+TelemetryEvent
+
+1. playerId
+2. timestamp
+3. type
+4. payload json
+
+### 1.5 Remote config and tuning
+
+Put every number that changes balance into RemoteConfig so you can tune without rebuilding:
+
+1. Enemy HP curves
+2. Spawn rates
+3. Upgrade weights
+4. Currency drops
+5. Boss timings
+6. Difficulty scaling if added
+
+### 1.6 iOS packaging plan
+
+1. Get it feeling great on iPhone Safari first using the Replit URL
+2. Wrap with Capacitor for fullscreen, haptics, and TestFlight ([Capacitor][1])
+3. After the POC is proven fun, decide whether to keep Phaser plus Capacitor or port to Unity or SpriteKit for long term production
+
+## 2. Workstream 1: Naming and branding pass
+
+### 2.1 Naming options to test
+
+Option A: Aetheria Echoes of the Void
+Option B: Voidrunner Bastion
+Option C: Chronosfall
+
+Pick based on:
+
+1. Memorability in one hearing
+2. Search uniqueness
+3. Icon and logo strength
+4. Genre signal
+
+### 2.2 Brand pillars
+
+1. Satisfying moment to moment
+2. Clean readability on phone
+3. Premium feel
+4. Fair monetization posture
+5. Cinematic sci fi fantasy tone
+
+### 2.3 Visual direction
+
+Art style
+
+1. Stylized sci fi fantasy
+2. Bold silhouettes
+3. High contrast VFX
+4. Minimal background noise in combat zones
+
+Palette
+
+1. Primary: deep void blues and purples
+2. Accent: aether teal and warm gold
+3. Danger: hot magenta
+
+Logo and icon concept
+
+1. Icon: glowing void gate with a time rune, Vessel silhouette foreground
+2. Logo: wordmark plus rune mark used as watermark on clips and UI badges
+
+Screenshot style
+Apple lists accepted screenshot sizes per device class, including 6.9 inch display options like 1290 x 2796 portrait. ([Apple Developer][2])
+Use 6 screenshots at launch, each with one headline and one visual focus.
+
+Deliverables
+
+1. 3 icon concepts
+2. 2 wordmarks plus 1 rune mark
+3. 1 screenshot template
+4. 1 trailer storyboard of 10 to 15 beats
+
+App icon size note
+Apple documentation references 1024 by 1024 for icons used in product page optimization treatments. ([Apple Developer][3])
+
+## 3. Workstream 2: Playable prototype plan
+
+POC goals
+
+1. Fun in 10 seconds
+2. Clear readability
+3. Session length 4 to 6 minutes
+4. Players choose to start a second run within 10 minutes
+
+POC scope
+Included
+
+1. One biome
+2. One boss
+3. Three Echoes
+4. Eight upgrade cards minimum
+5. One Bastion building with upgrades
+6. Local save plus optional cloud save
+7. Analytics events
+
+Not included
+
+1. Seasons
+2. Guilds
+3. Full economy tuning
+4. Gacha store
+5. Deep narrative chapters
+
+Build order
+
+1. Movement and feel, camera, hit feedback
+2. Enemy spawner and combat loop
+3. Upgrade choice UI and upgrade effects
+4. Echo abilities and cooldowns
+5. Boss fight with telegraphs and climax mechanic
+6. Run results and rewards
+7. Bastion upgrade loop
+8. Telemetry and remote config
+9. Replace placeholders with real assets
+10. Capacitor wrap for iPhone testing ([Capacitor][1])
+
+## 4. Workstream 3: Detailed feature spec for first playable prototype
+
+### 4.1 Player flow
+
+1. Boot
+2. Main menu
+3. Select Echo loadout
+4. Run
+5. Upgrade picks during run
+6. Boss fight
+7. Run results
+8. Bastion upgrade
+9. Repeat
+
+### 4.2 Screens
+
+A Boot and loading
+
+1. Preload assets
+2. Load remote config
+
+B Main menu
+
+1. Play
+2. Loadout
+3. Bastion
+4. Settings
+
+C Echo loadout
+
+1. Three slots
+2. Each slot shows portrait, level, active, passive, tags
+
+D Run gameplay HUD
+
+1. Player HP
+2. Timer
+3. XP level
+4. Ability buttons for 3 Echo actives
+5. Pause
+
+E Upgrade choice
+
+1. Three cards
+2. Name, short effect, tag icons, rarity
+
+F Run results
+
+1. Win or loss
+2. Rewards breakdown
+3. Best moment replay stub
+4. Continue
+
+G Bastion
+
+1. Chrono Core only
+2. Upgrade button
+3. Next unlock tease
+
+### 4.3 Controls
+
+1. Touch drag joystick movement
+2. Auto fire
+3. Optional tap to dodge with cooldown
+
+### 4.4 Run structure
+
+Target run length 4 to 6 minutes
+
+1. Warmup waves 90 seconds
+2. Modifier waves 90 seconds
+3. Miniboss 45 seconds
+4. Ramp 60 seconds
+5. Boss arena up to 120 seconds
+
+### 4.5 Biome 01
+
+Name: The Shattered Archives
+Theme: floating library ruins
+Enemies: shardlings, ranged sentries, charger brutes
+Miniboss: Index Warden
+Boss: Silence Librarian
+Boss mechanics
+
+1. Cone beams with clear telegraph
+2. Adds summon
+3. Void circle forces movement
+   Climax mechanic
+4. Perfect dodge streak triggers Time Lock window
+5. Short freeze for burst damage and highlight moment
+
+### 4.6 Echoes for POC
+
+Echo 1 Solaris Knight
+
+1. Active: Solar Dash leaving burn trail
+2. Passive: small heal on pickups
+
+Echo 2 Void Witch
+
+1. Active: Gravity Well pull then burst
+2. Passive: crit chance increases with nearby enemies
+
+Echo 3 Clockwork Ranger
+
+1. Active: Sentry Drone turret
+2. Passive: cooldown reduction on perfect dodges
+
+### 4.7 Upgrade cards for POC
+
+Minimum set 8
+
+1. Piercing Shots
+2. Chain Lightning
+3. Frost Nova
+4. Thorns Ward
+5. Swarm Minions
+6. Crit Burst
+7. Magnet Loot
+8. Emergency Shield
+
+### 4.8 Progression for POC
+
+Currencies
+
+1. Aether for Bastion upgrades
+2. Echo Shards for leveling Echoes
+
+Bastion
+
+1. Chrono Core level 1 to 5
+2. Each level gives a small perk like damage, health, reroll
+
+### 4.9 Analytics events
+
+1. app_open
+2. menu_play
+3. run_start
+4. upgrade_pick
+5. run_death with deathCause
+6. boss_start
+7. boss_clear
+8. run_end
+9. bastion_upgrade
+
+Success criteria
+
+1. Second run started within 10 minutes for at least half of testers
+2. Death clusters are explainable and fixable
+3. Boss feels fair and readable
+4. Average session in target range
+
+## 5. Detailed asset list for image creation
+
+Below is the POC asset list, with exact counts you can hand to an artist.
+
+### 5.1 Brand and store assets
+
+1. App icon master: 1024 x 1024 PNG ([Apple Developer][3])
+2. App icon variants: 3 alternates for testing
+3. Logo set: horizontal wordmark, stacked wordmark, rune mark only
+4. Key art: 1 landscape and 1 square crop
+5. iPhone screenshots: 6 images at an accepted 6.9 inch display size such as 1290 x 2796 portrait ([Apple Developer][2])
+6. Trailer storyboard: 10 to 15 frames list
+7. Optional app preview video: 1 concept cut
+
+### 5.2 UI kit
+
+HUD
+
+1. Player HP bar
+2. Boss HP bar
+3. XP bar
+4. Timer
+5. Ability buttons x3 with cooldown overlay
+6. Pause icon
+
+Menus
+
+1. Button set: normal, pressed, disabled
+2. Panel frames: small, medium, large
+3. Tabs and toggles
+4. Upgrade card frame
+5. Rarity frames: common, rare, epic
+6. Tag icons: 8 minimum
+7. Currency icons: Aether, Echo Shards
+8. Toast notification background
+9. Badges: 6
+
+### 5.3 Characters and enemies
+
+Player Vessel top down
+
+1. Idle loop sprite sheet
+2. Run loop sprite sheet
+3. Hit reaction
+4. Death
+5. Shadow outline silhouette pass for readability
+
+Echo portraits
+
+1. Solaris Knight portrait
+2. Void Witch portrait
+3. Clockwork Ranger portrait
+
+Enemies
+
+1. Shardling idle and move
+2. Sentry idle and shoot
+3. Brute move and attack
+4. Miniboss Index Warden basic loops
+5. Boss Silence Librarian phase 1 and phase 2 loops
+
+### 5.4 VFX
+
+1. Hit spark
+2. Crit spark
+3. Burn effect
+4. Frost effect
+5. Shock effect
+6. Gravity Well pull ring and burst
+7. Shield bubble
+8. Loot pickup burst for Aether
+9. Loot pickup burst for Shards
+10. Perfect dodge flash
+11. Time Lock ring and screen vignette
+12. Boss telegraphs: cone warning, circle warning
+
+### 5.5 Environment Biome 01
+
+Tiles
+
+1. Floor variants: 6
+2. Edge tiles: 6
+
+Props
+
+1. Broken shelves: 6
+2. Floating pages: 4
+3. Runes: 6
+
+Boss arena
+
+1. Unique background layout: 1
+
+### 5.6 Loot and rewards
+
+1. Small chest open animation
+2. Big chest open animation
+3. Reward cards: Aether, Shards
+4. Upgrade icons for the 8 cards, minimal readable glyph style
+
+### 5.7 Audio list
+
+Music
+
+1. Menu loop
+2. Biome loop
+3. Boss loop
+
+SFX
+
+1. UI tap
+2. Card pick
+3. Level up
+4. Chest open
+5. Hit
+6. Crit
+7. Dodge
+8. Time Lock
+9. Enemy death
+10. Boss roar
+
+### 5.8 Art tech specs
+
+1. PNG for sprites and UI
+2. SVG for icons where possible
+3. Sprite sheets packed with a JSON atlas
+4. Design at 2x retina, prioritize silhouette and contrast
+5. Animations: 8 to 12 frames for core loops
+
+If you want, tell me whether you prefer a more cartoon stylized look or a more premium painterly look, and I will lock the art bible into a single cohesive style so your assets come back consistent.
+
+[1]: https://capacitorjs.com/docs/ios/deploying-to-app-store?utm_source=chatgpt.com "Deploying to App Store | Capacitor Documentation"
+[2]: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/ "Screenshot specifications - App information - Reference - App Store Connect - Help - Apple Developer"
+[3]: https://developer.apple.com/help/app-store-connect/create-product-page-optimization-tests/configure-test-treatments/ "Configure test treatments - Create product page optimization tests - App Store Connect - Help - Apple Developer"
