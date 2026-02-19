@@ -144,6 +144,9 @@ export class GameScene extends Phaser.Scene {
 
     // --- Joystick ---
     this.setupJoystick();
+    
+    // Impact Haptics
+    if (navigator.vibrate) navigator.vibrate(20);
 
     // --- Event Listeners ---
     useGameStore.subscribe((state) => {

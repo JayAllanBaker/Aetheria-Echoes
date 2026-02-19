@@ -7,11 +7,12 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-xl: 20px; /* Larger radius for iOS feel */
+  --radius-2xl: 32px; 
 
   /* Void Palette */
-  --color-background: hsl(260 60% 5%); /* Deep Void Blue/Black */
-  --color-foreground: hsl(210 20% 90%); /* Off-white/Ice */
+  --color-background: hsl(260 60% 5%); 
+  --color-foreground: hsl(210 20% 90%);
   
   --color-card: hsl(260 50% 8%);
   --color-card-foreground: hsl(210 20% 90%);
@@ -19,26 +20,25 @@
   --color-popover: hsl(260 50% 8%);
   --color-popover-foreground: hsl(210 20% 90%);
   
-  --color-primary: hsl(180 80% 60%); /* Aether Teal */
+  --color-primary: hsl(180 80% 60%); 
   --color-primary-foreground: hsl(260 60% 5%);
   
-  --color-secondary: hsl(45 90% 60%); /* Warm Gold */
+  --color-secondary: hsl(45 90% 60%); 
   --color-secondary-foreground: hsl(260 60% 5%);
   
   --color-muted: hsl(260 30% 20%);
   --color-muted-foreground: hsl(210 10% 60%);
   
-  --color-accent: hsl(280 60% 20%); /* Deep Purple Accent */
+  --color-accent: hsl(280 60% 20%); 
   --color-accent-foreground: hsl(180 80% 60%);
   
-  --color-destructive: hsl(320 90% 60%); /* Hot Magenta */
+  --color-destructive: hsl(320 90% 60%); 
   --color-destructive-foreground: hsl(0 0% 100%);
   
   --color-border: hsl(260 30% 20%);
   --color-input: hsl(260 30% 20%);
   --color-ring: hsl(180 80% 60%);
 
-  /* Chart Colors (repurposed for game stats if needed) */
   --color-chart-1: hsl(180 80% 60%);
   --color-chart-2: hsl(45 90% 60%);
   --color-chart-3: hsl(320 90% 60%);
@@ -66,6 +66,11 @@
   }
   body {
     @apply font-sans antialiased bg-background text-foreground overflow-hidden selection:bg-primary selection:text-primary-foreground;
+    /* iOS Safe Area Support */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
 }
 
@@ -73,19 +78,16 @@
   .text-shadow-glow {
     text-shadow: 0 0 10px var(--color-primary), 0 0 20px var(--color-primary);
   }
-  .text-shadow-void {
-    text-shadow: 0 0 10px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.8);
-  }
   .box-shadow-glow {
     box-shadow: 0 0 15px -3px var(--color-primary);
   }
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
+  
+  /* iOS Glassmorphism */
+  .ios-glass {
+    @apply bg-black/40 backdrop-blur-xl border border-white/10 shadow-lg;
   }
   
-  @keyframes float {
-    0% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-    100% { transform: translateY(0px); }
+  .ios-btn {
+    @apply active:scale-95 transition-transform duration-200;
   }
 }

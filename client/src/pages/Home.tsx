@@ -98,34 +98,37 @@ export default function Home() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
-                className="flex flex-col items-center gap-8 max-w-md w-full"
+                className="flex flex-col items-center justify-between h-full py-12 max-w-md w-full"
               >
-                <div className="text-center space-y-2">
-                  <h2 className="text-4xl md:text-6xl font-display font-bold text-white text-shadow-glow tracking-tighter">AETHERIA</h2>
-                  <p className="text-muted-foreground font-ui tracking-[0.5em] uppercase text-xs md:text-sm">Echoes of the Void</p>
+                <div className="flex-1 flex flex-col items-center justify-center space-y-4">
+                  <div className="relative">
+                     <div className="absolute inset-0 bg-primary/20 blur-[60px] rounded-full" />
+                     <h2 className="relative text-5xl md:text-7xl font-display font-bold text-white text-shadow-glow tracking-tighter">AETHERIA</h2>
+                  </div>
+                  <p className="text-muted-foreground font-ui tracking-[0.6em] uppercase text-xs md:text-sm">Echoes of the Void</p>
                 </div>
 
-                <div className="flex flex-col gap-4 w-full px-4">
+                <div className="flex flex-col gap-4 w-full px-6 pb-8">
                   <Button 
                     size="lg" 
-                    className="w-full h-16 text-lg font-bold tracking-widest bg-primary hover:bg-primary/90 text-primary-foreground shadow-[0_0_20px_rgba(45,212,191,0.3)] border border-primary/50 transition-all hover:scale-[1.02]"
+                    className="w-full h-16 text-xl font-bold tracking-widest bg-white text-black hover:bg-white/90 rounded-2xl shadow-[0_0_30px_rgba(255,255,255,0.1)] ios-btn border-none"
                     onClick={() => setScreen('loadout')}
                   >
-                    <Play className="mr-2 fill-current" /> ENTER THE VOID
+                    <Play className="mr-2 fill-current w-6 h-6" /> PLAY
                   </Button>
                   
                   <Button 
-                    variant="secondary" 
+                    variant="outline" 
                     size="lg" 
-                    className="w-full h-14 bg-secondary/10 hover:bg-secondary/20 text-secondary border border-secondary/30 backdrop-blur-sm"
+                    className="w-full h-14 bg-white/5 hover:bg-white/10 text-white border-white/10 backdrop-blur-md rounded-2xl ios-btn font-ui tracking-wider"
                     onClick={() => setScreen('bastion')}
                   >
-                    <Shield className="mr-2" /> BASTION UPGRADES
+                    <Shield className="mr-2 w-5 h-5" /> BASTION
                   </Button>
                 </div>
                 
-                <p className="text-xs text-muted-foreground/50 mt-8">
-                  Use WASD or Touch to Move • Space or Dash Button to Dodge
+                <p className="text-[10px] text-muted-foreground/30 font-mono">
+                  v0.1.2 • PRE-ALPHA
                 </p>
               </motion.div>
             )}
@@ -134,99 +137,84 @@ export default function Home() {
             {currentScreen === 'loadout' && (
               <motion.div 
                 key="loadout"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 h-full items-center overflow-y-auto"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="w-full h-full flex flex-col max-w-5xl"
               >
-                {/* Character List */}
-                <div className="space-y-4 lg:pr-8">
-                  <div className="flex items-center gap-4 mb-6">
-                    <Button variant="ghost" size="icon" onClick={() => setScreen('menu')}>
-                      <ChevronRight className="rotate-180" />
-                    </Button>
-                    <h2 className="text-2xl font-display text-white">SELECT VESSEL</h2>
-                  </div>
-                  
-                  <div className="grid gap-4">
-                    {characters.map((char) => (
-                      <div 
-                        key={char.id}
-                        onClick={() => selectCharacter(char.id)}
-                        className={`
-                          cursor-pointer p-4 rounded-xl border transition-all duration-300 flex items-center gap-4 group relative overflow-hidden
-                          ${selectedCharacter === char.id 
-                            ? 'bg-primary/10 border-primary shadow-[0_0_15px_rgba(45,212,191,0.2)]' 
-                            : 'bg-card/40 border-white/5 hover:bg-white/5 hover:border-white/10'}
-                        `}
-                      >
-                         {/* Selection Indicator */}
-                         {selectedCharacter === char.id && (
-                            <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary box-shadow-glow" />
-                         )}
-
-                        <div className="relative shrink-0">
-                          <img 
-                            src={char.asset} 
-                            alt={char.name} 
-                            className={`w-16 h-16 rounded-lg object-cover border-2 ${selectedCharacter === char.id ? 'border-primary' : 'border-transparent'}`} 
-                          />
-                          {!char.unlocked && (
-                            <div className="absolute inset-0 bg-black/60 flex items-center justify-center rounded-lg">
-                              <Clock size={20} className="text-muted-foreground" />
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className={`font-bold font-display truncate ${selectedCharacter === char.id ? 'text-primary' : 'text-foreground'}`}>
-                            {char.name}
-                          </h3>
-                          <p className="text-xs text-muted-foreground font-ui uppercase tracking-wider">{char.role}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Character Details Preview */}
-                <div className="hidden lg:flex bg-card/30 backdrop-blur-xl border border-white/10 rounded-2xl p-8 flex-col items-center text-center space-y-6 h-full justify-center relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/50 pointer-events-none" />
-                  
-                  <div className="relative w-64 h-64 z-10">
-                     <div className="absolute inset-0 bg-primary/20 blur-[60px] rounded-full animate-pulse" />
-                     <img 
-                      src={characters.find(c => c.id === selectedCharacter)?.asset} 
-                      className="relative w-full h-full object-cover rounded-2xl shadow-2xl border-2 border-white/10"
-                    />
-                  </div>
-                  
-                  <div className="z-10">
-                    <h2 className="text-4xl font-display text-white">{characters.find(c => c.id === selectedCharacter)?.name}</h2>
-                    <div className="flex items-center justify-center gap-2 mt-2">
-                       <Badge variant="outline" className="border-primary/50 text-primary">{characters.find(c => c.id === selectedCharacter)?.role}</Badge>
-                    </div>
-                  </div>
-
-                  <p className="text-muted-foreground leading-relaxed max-w-sm z-10">
-                    {characters.find(c => c.id === selectedCharacter)?.description}
-                  </p>
-
-                  <div className="pt-8 w-full max-w-sm z-10">
+                {/* iOS Navigation Header */}
+                <div className="flex items-center justify-between mb-6 px-2">
                     <Button 
-                      size="lg" 
-                      className="w-full h-16 font-bold text-xl tracking-widest bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg hover:shadow-primary/20 transition-all"
-                      onClick={handleStartRun}
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => setScreen('menu')}
+                      className="rounded-full hover:bg-white/10 w-10 h-10"
                     >
-                      INITIATE LINK
+                      <ChevronRight className="rotate-180 w-6 h-6" />
                     </Button>
-                  </div>
+                    <h2 className="text-lg font-display tracking-widest text-white">SELECT VESSEL</h2>
+                    <div className="w-10" /> {/* Spacer for balance */}
                 </div>
-                
-                {/* Mobile Start Button (Visible only on small screens) */}
-                <div className="lg:hidden fixed bottom-6 left-6 right-6 z-50">
+
+                <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-8 overflow-hidden">
+                    {/* Character List - iOS Scroll View */}
+                    <div className="flex flex-col gap-3 overflow-y-auto pr-2 pb-20 no-scrollbar">
+                        {characters.map((char) => (
+                        <div 
+                            key={char.id}
+                            onClick={() => selectCharacter(char.id)}
+                            className={`
+                            cursor-pointer p-4 rounded-2xl border transition-all duration-300 flex items-center gap-4 group relative overflow-hidden ios-btn
+                            ${selectedCharacter === char.id 
+                                ? 'bg-primary/20 border-primary/50 backdrop-blur-xl' 
+                                : 'bg-white/5 border-white/5 hover:bg-white/10 backdrop-blur-md'}
+                            `}
+                        >
+                            <div className="relative shrink-0">
+                            <img 
+                                src={char.asset} 
+                                alt={char.name} 
+                                className={`w-16 h-16 rounded-xl object-cover border-2 shadow-lg ${selectedCharacter === char.id ? 'border-primary' : 'border-white/10'}`} 
+                            />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                            <h3 className={`font-bold font-display text-lg truncate ${selectedCharacter === char.id ? 'text-white' : 'text-gray-300'}`}>
+                                {char.name}
+                            </h3>
+                            <p className="text-xs text-primary/80 font-ui uppercase tracking-wider font-bold">{char.role}</p>
+                            </div>
+                            {selectedCharacter === char.id && <div className="w-2 h-2 rounded-full bg-primary mr-2" />}
+                        </div>
+                        ))}
+                    </div>
+
+                    {/* Character Preview (Desktop/Tablet) */}
+                    <div className="hidden lg:flex flex-col items-center justify-center p-8 bg-black/20 rounded-3xl border border-white/5 backdrop-blur-sm">
+                         <div className="relative w-72 h-72 mb-8">
+                             <div className="absolute inset-0 bg-primary/20 blur-[80px] rounded-full animate-pulse" />
+                             <img 
+                                src={characters.find(c => c.id === selectedCharacter)?.asset} 
+                                className="relative w-full h-full object-cover rounded-3xl shadow-2xl border border-white/20"
+                             />
+                         </div>
+                         <h2 className="text-4xl font-display text-white mb-2">{characters.find(c => c.id === selectedCharacter)?.name}</h2>
+                         <p className="text-center text-gray-400 max-w-md">{characters.find(c => c.id === selectedCharacter)?.description}</p>
+                         
+                         <Button 
+                            size="lg" 
+                            className="mt-8 w-64 h-14 text-lg font-bold bg-white text-black hover:bg-gray-200 rounded-full shadow-lg ios-btn"
+                            onClick={handleStartRun}
+                            >
+                            INITIATE
+                         </Button>
+                    </div>
+                </div>
+
+                {/* Mobile Floating Action Button */}
+                <div className="lg:hidden absolute bottom-8 left-6 right-6 z-50">
                     <Button 
                       size="lg" 
-                      className="w-full h-16 font-bold text-xl tracking-widest bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
+                      className="w-full h-14 font-bold text-lg tracking-widest bg-white text-black hover:bg-gray-200 shadow-xl rounded-2xl ios-btn"
                       onClick={handleStartRun}
                     >
                       INITIATE LINK
@@ -315,61 +303,59 @@ export default function Home() {
             
             {/* GAME HUD */}
             {currentScreen === 'game' && (
-              <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-6">
+              <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-safe">
                 
-                {/* Top HUD */}
-                <div className="flex justify-between items-start w-full pointer-events-auto">
+                {/* Top HUD - Safe Area Aware */}
+                <div className="flex justify-between items-start w-full pointer-events-auto px-4 pt-4 md:px-8 md:pt-8">
                    {/* HP Bar */}
-                   <div className="bg-black/40 backdrop-blur border border-white/10 p-2 rounded-lg w-48 md:w-64">
-                      <div className="flex justify-between text-xs font-bold text-white mb-1 uppercase tracking-wider">
-                        <span>Hull Integrity</span>
+                   <div className="ios-glass p-2 rounded-2xl w-48 md:w-64">
+                      <div className="flex justify-between text-[10px] font-bold text-white mb-1 uppercase tracking-wider px-1">
+                        <span>Hull</span>
                         <span>100%</span>
                       </div>
-                      <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                      <div className="h-3 bg-white/10 rounded-full overflow-hidden">
                         <div className="h-full bg-gradient-to-r from-destructive to-orange-500 w-full" />
                       </div>
                    </div>
 
                    {/* XP Bar (Center) */}
-                   <div className="hidden md:block flex-1 mx-8">
-                      <div className="bg-black/40 backdrop-blur border border-white/10 h-3 rounded-full overflow-hidden relative">
+                   <div className="hidden md:block flex-1 mx-8 pt-2">
+                      <div className="ios-glass h-3 rounded-full overflow-hidden relative border-none">
                          <div 
-                           className="h-full bg-secondary/80 transition-all duration-300" 
+                           className="h-full bg-white transition-all duration-300" 
                            style={{ width: `${(xp / xpToNextLevel) * 100}%` }} 
                          />
-                         <div className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow-md">
-                            LVL {level}
+                         <div className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-black drop-shadow-none">
+                            LEVEL {level}
                          </div>
                       </div>
                    </div>
 
                    {/* Timer */}
-                   <div className="bg-black/40 backdrop-blur border border-white/10 px-4 py-2 rounded-lg">
-                      <span className="text-xl md:text-2xl font-mono font-bold text-white tracking-widest">00:00</span>
+                   <div className="ios-glass px-4 py-2 rounded-2xl flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-primary" />
+                      <span className="text-lg font-mono font-bold text-white tracking-widest">00:00</span>
                    </div>
                 </div>
 
                 {/* Mobile XP Bar (Bottom) */}
-                <div className="md:hidden w-full mb-4 pointer-events-auto">
-                    <div className="bg-black/40 backdrop-blur border border-white/10 h-3 rounded-full overflow-hidden relative">
+                <div className="md:hidden w-full mb-2 pointer-events-auto px-6">
+                    <div className="ios-glass h-2 rounded-full overflow-hidden relative border-none">
                          <div 
-                           className="h-full bg-secondary/80 transition-all duration-300" 
+                           className="h-full bg-white transition-all duration-300" 
                            style={{ width: `${(xp / xpToNextLevel) * 100}%` }} 
                          />
-                         <div className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow-md">
-                            LVL {level}
-                         </div>
                     </div>
                 </div>
 
                 {/* Bottom HUD - Skills & Dash */}
-                <div className="flex items-end justify-between w-full pb-8 pointer-events-auto">
+                <div className="flex items-end justify-between w-full pb-8 px-8 pointer-events-auto">
                    {/* Dash Button (Left for thumb) */}
                    <div className="md:hidden">
                        <Button 
                         size="icon" 
                         variant="outline" 
-                        className="w-16 h-16 rounded-full border-2 border-white/20 bg-black/60 hover:bg-white/10 active:scale-95 transition-transform"
+                        className="w-20 h-20 rounded-full border border-white/20 bg-black/40 backdrop-blur-xl hover:bg-white/10 active:scale-95 transition-transform shadow-lg"
                         onClick={triggerDash}
                        >
                           <Wind className="w-8 h-8 text-white" />
@@ -377,14 +363,17 @@ export default function Home() {
                    </div>
 
                    {/* Skills (Right) */}
-                   <div className="flex gap-4 ml-auto">
+                   <div className="flex gap-6 ml-auto">
                        {[1, 2, 3].map((i) => (
-                         <div key={i} className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-black/60 border-2 border-white/20 flex items-center justify-center relative overflow-hidden group hover:border-primary cursor-pointer transition-colors active:scale-95">
-                            <div className="absolute inset-0 bg-primary/20 translate-y-full group-hover:translate-y-0 transition-transform" />
+                         <div key={i} className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-black/40 backdrop-blur-xl border border-white/20 flex items-center justify-center relative overflow-hidden group hover:border-primary cursor-pointer transition-colors active:scale-95 shadow-lg">
+                            <div className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform" />
                             
-                            {i === 1 && <Sword className="text-white/70 w-6 h-6" />}
-                            {i === 2 && <Crosshair className="text-white/70 w-6 h-6" />}
-                            {i === 3 && <Shield className="text-white/70 w-6 h-6" />}
+                            {i === 1 && <Sword className="text-white w-7 h-7" />}
+                            {i === 2 && <Crosshair className="text-white w-7 h-7" />}
+                            {i === 3 && <Shield className="text-white w-7 h-7" />}
+                            
+                            {/* Cooldown overlay (mockup) */}
+                            {i === 3 && <div className="absolute inset-0 bg-black/60 flex items-center justify-center font-bold text-white">5s</div>}
                          </div>
                        ))}
                    </div>
