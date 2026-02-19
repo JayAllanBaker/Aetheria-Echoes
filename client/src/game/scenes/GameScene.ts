@@ -1,6 +1,33 @@
 import Phaser from 'phaser';
 import { useGameStore } from '../../store/gameStore';
 
+// Custom Bullet Class for consistent behavior
+class Bullet extends Phaser.Physics.Arcade.Image {
+    constructor(scene: Phaser.Scene, x: number, y: number) {
+        super(scene, x, y, 'projectile');
+    }
+
+    fire(x: number, y: number, angle: number) {
+        this.body.reset(x, y);
+        this.setActive(true);
+        this.setVisible(true);
+        this.setScale(0.15);
+        this.setBlendMode(Phaser.BlendModes.ADD);
+        
+        // Shrink hitbox for precision (pass through small gaps)
+        this.setBodySize(this.width * 0.4, this.height * 0.4);
+
+        const speed = 700;
+        this.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+        this.setRotation(angle + Math.PI/2);
+        
+        // Consistent Range: Destroy after 0.8 seconds (approx 560px range)
+        this.scene.time.delayedCall(800, () => {
+            if (this.active) this.destroy();
+        });
+    }
+}
+
 export class GameScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -37,32 +64,54 @@ export class GameScene extends Phaser.Scene {
   create() {
     this.isPaused = false;
 
-    // --- Background (Parallax) ---
-    this.background = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, 'background');
+    // --- Background (Parallax & Lighting) ---
+    // Enable Lights for this scene
+    this.lights.enable();
+    this.lights.setAmbientColor(0x808080); // Dim ambient light
+
+    // Layer 1: Deep Void with Normal Map
+    this.background = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, 'bg-normal');
     this.background.setOrigin(0.5, 0.5);
     this.background.setScrollFactor(0); 
-    this.background.setAlpha(0.4); 
+    this.background.setAlpha(0.6); 
+    this.background.setPipeline('Light2D'); // Apply lighting pipeline
 
+    // Layer 1.5: Floor Decals (Runes/Vents)
+    this.spawnDecals();
+
+    // Layer 2: Stars (faster)
     this.backgroundStars = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, 'star');
     this.backgroundStars.setOrigin(0.5, 0.5);
     this.backgroundStars.setScrollFactor(0); 
-    this.backgroundStars.setAlpha(0.6);
+    this.backgroundStars.setAlpha(0.8);
     this.backgroundStars.setScale(0.5); 
-
-    // --- Player ---
-    const selectedChar = useGameStore.getState().selectedCharacter;
-    this.player = this.physics.add.sprite(this.scale.width / 2, this.scale.height / 2, selectedChar);
-    this.player.setScale(0.12); 
-    this.player.setBodySize(this.player.width * 0.5, this.player.height * 0.5);
-    this.player.setCollideWorldBounds(true);
-    this.player.setDrag(1000);
-    this.player.setMaxVelocity(400);
+    this.backgroundStars.setBlendMode(Phaser.BlendModes.ADD); // Stars should glow
 
     // --- Obstacles (Tactical Cover) ---
     this.obstacles = this.physics.add.staticGroup();
     for (let i = 0; i < 5; i++) {
         this.spawnObstacle();
     }
+
+    // --- Player ---
+    const selectedChar = useGameStore.getState().selectedCharacter;
+    // Use HD sprite if Solaris, otherwise fallback (or map others to HD later)
+    const playerKey = selectedChar === 'solaris' ? 'solaris-hd' : selectedChar;
+    
+    this.player = this.physics.add.sprite(this.scale.width / 2, this.scale.height / 2, playerKey);
+    this.player.setScale(0.12); 
+    // TIGHTER PLAYER HITBOX (60% of visual size)
+    this.player.setBodySize(this.player.width * 0.6, this.player.height * 0.6);
+    this.player.setOffset(this.player.width * 0.2, this.player.height * 0.2);
+
+    this.player.setCollideWorldBounds(true);
+    this.player.setDrag(1000);
+    this.player.setMaxVelocity(400);
+    this.player.setPipeline('Light2D'); // Player reacts to light
+
+    // FX: Player Light (The "Torch")
+    const playerLight = this.lights.addLight(0, 0, 300).setColor(0x00ffff).setIntensity(2);
+    // Track player with light in update()
 
     // --- FX: Player Trail ---
     const particles = this.add.particles(0, 0, 'particle', {
@@ -73,6 +122,12 @@ export class GameScene extends Phaser.Scene {
         follow: this.player
     });
     this.playerEmitter = particles;
+
+    // --- Post-Processing (Bloom) ---
+    // Requires Phaser 3.60+
+    if (this.cameras.main.postFX) {
+        this.cameras.main.postFX.addBloom(0xffffff, 1, 1, 1.2, 1.0);
+    }
 
     // --- Input ---
     if (this.input.keyboard) {
@@ -96,8 +151,9 @@ export class GameScene extends Phaser.Scene {
         collideWorldBounds: true 
     });
     
+    // Updated Bullet Group using Custom Class
     this.bullets = this.physics.add.group({
-      classType: Phaser.Physics.Arcade.Image,
+      classType: Bullet,
       maxSize: 50,
       runChildUpdate: true
     });
@@ -134,7 +190,20 @@ export class GameScene extends Phaser.Scene {
     // --- Collisions ---
     this.physics.add.collider(this.player, this.obstacles);
     this.physics.add.collider(this.enemies, this.obstacles);
-    this.physics.add.collider(this.bullets, this.obstacles, (bullet) => bullet.destroy());
+    this.physics.add.collider(this.bullets, this.obstacles, (bullet) => {
+        // Destroy bullet on wall hit
+        bullet.destroy();
+        // FX: Spark
+        const b = bullet as Phaser.Physics.Arcade.Image;
+        const spark = this.add.particles(b.x, b.y, 'particle', {
+            speed: 100,
+            scale: { start: 0.1, end: 0 },
+            blendMode: 'ADD',
+            lifespan: 100,
+            quantity: 5
+        });
+        this.time.delayedCall(100, () => spark.destroy());
+    });
     this.physics.add.collider(this.enemyProjectiles, this.obstacles, (proj) => proj.destroy());
 
     this.physics.add.overlap(this.bullets, this.enemies, this.hitEnemy, undefined, this);
@@ -162,6 +231,23 @@ export class GameScene extends Phaser.Scene {
     window.addEventListener('game-action-dash', () => this.dash());
     window.addEventListener('game-action-ability', () => this.triggerAbility());
   }
+  
+  spawnDecals() {
+      // Scatter random decals for flavor
+      for (let i = 0; i < 10; i++) {
+          const x = Phaser.Math.Between(0, this.scale.width);
+          const y = Phaser.Math.Between(0, this.scale.height);
+          const key = Math.random() > 0.5 ? 'decal-rune' : 'decal-vent';
+          
+          const decal = this.add.image(x, y, key);
+          decal.setScrollFactor(0.9); // Slight parallax
+          decal.setScale(0.5);
+          decal.setAlpha(0.4);
+          decal.setAngle(Phaser.Math.Between(0, 360));
+          decal.setPipeline('Light2D'); // Reacts to light
+      }
+  }
+
 
   setupJoystick() {
     this.joystickBase = this.add.circle(0, 0, 60, 0xffffff, 0.1).setScrollFactor(0).setVisible(false).setDepth(100);
@@ -302,7 +388,12 @@ export class GameScene extends Phaser.Scene {
 
       const obs = this.obstacles.create(x, y, 'obstacle');
       obs.setScale(Phaser.Math.FloatBetween(0.5, 1.0));
+      // TIGHTER OBSTACLE HITBOX (70% of visual size, centered)
+      obs.setBodySize(obs.width * 0.7, obs.height * 0.7);
+      obs.setOffset(obs.width * 0.15, obs.height * 0.15);
+      
       obs.refreshBody(); // Static body update
+      obs.setPipeline('Light2D'); // Obstacles cast shadows? (If setup) or just react to light
   }
 
   spawnEnemy() {
@@ -368,18 +459,22 @@ export class GameScene extends Phaser.Scene {
 
     const angle = Phaser.Math.Angle.Between(this.player.x, this.player.y, targetX, targetY);
 
-    const bullet = this.bullets.get(this.player.x, this.player.y, 'projectile');
+    // Use Custom Bullet Class
+    const bullet = this.bullets.get(this.player.x, this.player.y) as Bullet;
     if (bullet) {
-      bullet.setActive(true);
-      bullet.setVisible(true);
-      bullet.setScale(0.15); 
-      bullet.setRotation(angle + Math.PI/2); 
-      bullet.setBlendMode(Phaser.BlendModes.ADD); 
-      
-      const speed = 700;
-      bullet.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+      bullet.fire(this.player.x, this.player.y, angle);
     }
   }
+
+  // Also update Track Player Light
+  update(time: number, delta: number) {
+      if (this.lights.lights.length > 0) {
+          const pLight = this.lights.lights[0]; // Assuming first light is player's
+          pLight.setPosition(this.player.x, this.player.y);
+      }
+      
+      super.update(time, delta);
+
 
   dash() {
     const time = this.time.now;
