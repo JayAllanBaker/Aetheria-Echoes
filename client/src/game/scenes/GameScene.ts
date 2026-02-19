@@ -30,11 +30,13 @@ export class GameScene extends Phaser.Scene {
     this.background = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, 'background');
     this.background.setOrigin(0.5, 0.5);
     this.background.setScrollFactor(0); 
+    this.background.setAlpha(0.6); // Dim the background slightly so sprites pop 
 
     // Player
     const selectedChar = useGameStore.getState().selectedCharacter;
     this.player = this.physics.add.sprite(this.scale.width / 2, this.scale.height / 2, selectedChar);
-    this.player.setScale(0.15); 
+    this.player.setScale(0.12); // Adjusted for high-res sprite (approx 1024px -> 120px)
+    this.player.setBodySize(this.player.width * 0.6, this.player.height * 0.6); // tighter hitbox
     this.player.setCollideWorldBounds(true);
     
     // Input
@@ -193,6 +195,7 @@ export class GameScene extends Phaser.Scene {
 
     const enemy = this.enemies.create(x, y, 'enemy');
     enemy.setScale(0.15); 
+    enemy.setBodySize(enemy.width * 0.7, enemy.height * 0.7);
     this.physics.moveToObject(enemy, this.player, 100);
   }
 
@@ -201,7 +204,8 @@ export class GameScene extends Phaser.Scene {
     if (bullet) {
       bullet.setActive(true);
       bullet.setVisible(true);
-      bullet.setScale(0.1); 
+      bullet.setScale(0.15); 
+      bullet.setBlendMode(Phaser.BlendModes.ADD); // Make it glow
       
       const nearest = this.physics.closest(this.player, this.enemies.getChildren()) as Phaser.GameObjects.Sprite;
       

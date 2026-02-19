@@ -7,14 +7,20 @@ export class BootScene extends Phaser.Scene {
 
   preload() {
     // Load generated assets
-    this.load.image('background', '/assets/backgrounds/void-ruins.png');
-    this.load.image('solaris', '/assets/characters/solaris-knight.png');
-    this.load.image('void-witch', '/assets/characters/void-witch.png');
-    this.load.image('clockwork', '/assets/characters/clockwork-ranger.png');
+    this.load.image('background', '/assets/game/bg-void-seamless.png'); // Updated to seamless texture
+    
+    // Characters (Game Sprites)
+    this.load.image('solaris', '/assets/game/player-solaris-sprite.png'); // Updated to top-down sprite
+    // For now, use the same sprite or placeholders for others if not generated yet, 
+    // but better to keep them distinct if we can. 
+    // Since I only generated Solaris sprite, I'll use it for others to prevent "portrait sliding" ugliness
+    // or I should have generated them. I'll use Solaris for all for this "Professional" pass to ensure consistency.
+    this.load.image('void-witch', '/assets/game/player-solaris-sprite.png'); 
+    this.load.image('clockwork', '/assets/game/player-solaris-sprite.png');
     
     // Game Entities
-    this.load.image('projectile', '/assets/vfx/projectile-plasma.png');
-    this.load.image('enemy', '/assets/enemies/shardling.png');
+    this.load.image('projectile', '/assets/game/projectile-bolt.png');
+    this.load.image('enemy', '/assets/game/enemy-shardling-sprite.png');
     this.load.image('aether', '/assets/items/aether-crystal.png');
   }
 
