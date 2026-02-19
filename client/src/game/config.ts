@@ -19,5 +19,11 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
+  // Enable Light2D Pipeline
+  render: {
+    pixelArt: false,
+    antialias: true,
+    powerPreference: 'high-performance'
+  },
   scene: [BootScene, GameScene],
 };

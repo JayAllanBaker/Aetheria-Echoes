@@ -25,6 +25,13 @@ export class BootScene extends Phaser.Scene {
     this.load.image('projectile-enemy', '/assets/game/projectile-enemy.png');
     this.load.image('obstacle', '/assets/game/obstacle-rock.png');
     this.load.image('aether', '/assets/items/aether-crystal.png');
+    
+    // New HD Assets
+    this.load.image('solaris-hd', '/assets/game/player-solaris-hd.png');
+    this.load.image('decal-rune', '/assets/game/decal-rune.png');
+    this.load.image('decal-vent', '/assets/game/decal-vent.png');
+    this.load.image('bg-normal', '/assets/game/bg-void-normal.png');
+
     // FX
     this.load.image('particle', '/assets/vfx/particle-glow.png');
     this.load.image('star', '/assets/vfx/star.png');
