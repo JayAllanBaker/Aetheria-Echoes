@@ -21,6 +21,9 @@ export class BootScene extends Phaser.Scene {
     // Game Entities
     this.load.image('projectile', '/assets/game/projectile-bolt.png');
     this.load.image('enemy', '/assets/game/enemy-shardling-sprite.png');
+    this.load.image('enemy-turret', '/assets/game/enemy-turret-sprite.png');
+    this.load.image('projectile-enemy', '/assets/game/projectile-enemy.png');
+    this.load.image('obstacle', '/assets/game/obstacle-rock.png');
     this.load.image('aether', '/assets/items/aether-crystal.png');
     // FX
     this.load.image('particle', '/assets/vfx/particle-glow.png');
